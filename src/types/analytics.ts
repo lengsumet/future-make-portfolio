@@ -35,19 +35,21 @@ export interface AnalyticsEvent {
 export interface PageStat {
   page: string;
   views: number;
-  percentage: number;
 }
 
+/** One Bangkok day (YYYY-MM-DD). */
 export interface DailyView {
   date: string;
   views: number;
 }
 
+/** What GET /api/admin/analytics sends, for the window in `range`. */
 export interface AnalyticsSummary {
+  range: "7d" | "30d" | "90d";
   totalVisitors: number;
   totalPageViews: number;
-  avgTimeOnSite: string;
-  conversionRate: string;
+  /** Percent of product views that became a purchase, 2 decimals. */
+  conversionRate: number;
   topPages: PageStat[];
   dailyViews: DailyView[];
   shopFunnel: {

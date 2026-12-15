@@ -1,6 +1,3 @@
-// Dev: SQLite (file:./dev.db)
-// Prod: switch provider to "postgresql" and update DATABASE_URL
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,6 +7,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// The shop catalogue, written from /admin/products. prisma/products.json only
+/// seeds an empty table. Money is whole baht, here and on orders.
 model Product {
   id               String   @id @default(cuid())
   slug             String   @unique
@@ -17,14 +16,16 @@ model Product {
   category         String
   shortDescription String?
   longDescription  String?
-  price            Float
+  price            Int
   currency         String   @default("THB")
   status           String   @default("active")
   thumbnail        String?
-  images           String   @default("[]") // JSON
-  techStack        String   @default("[]") // JSON
-  features         String   @default("[]") // JSON
-  deliverables     String   @default("[]") // JSON
+  images           String[] @default([])
+  techStack        String[] @default([])
+  features         String[] @default([])
+  deliverables     String[] @default([])
+  /// [{ role, email, password }] shown for the public demo; shape is demoLoginSchema.
+  demoLogin        Json     @default("[]")
   demoUrl          String?
   featured         Boolean  @default(false)
   createdAt        DateTime @default(now())
@@ -40,16 +41,20 @@ model Order {
   buyerName     String
   buyerPhone    String?
   status        String     @default("pending")
-  totalAmount   Float
+  totalAmount   Int
   currency      String     @default("THB")
   paymentMethod String?
   paymentRef    String?
   notes         String?
   paidAt        DateTime?
+  /// Salted hash of the buyer's address (see ipHash in lib/request), for the checkout limit.
+  ipHash        String?
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
   items OrderItem[]
+
+  @@index([ipHash, createdAt])
 }
 
 model OrderItem {
@@ -57,7 +62,7 @@ model OrderItem {
   orderId   String
   productId String
   title     String
-  price     Float
+  price     Int
   quantity  Int     @default(1)
 
   order   Order   @relation(fields: [orderId], references: [id])
@@ -109,6 +114,32 @@ model ChatConversation {
   @@index([status, lastMessageAt])
   @@index([ipHash, createdAt])
   @@index([email])
+}
+
+/// One admin login attempt, for the rate limit. Lives in the database so every
+/// server instance counts the same attempts; rows older than the window are
+/// pruned by the login route itself.
+model LoginAttempt {
+  id        Int      @id @default(autoincrement())
+  /// Salted hash of the caller's address (see ipHash in lib/request).
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
+}
+
+/// One "continue this chat" email the site sent, for the per-address daily
+/// cap. Without it a visitor could have the owner's mailbox send links to any
+/// address. Pruned by the link route once older than a day.
+model ChatLinkSend {
+  id        Int      @id @default(autoincrement())
+  /// Salted hash of the requester's address (see ipHash in lib/request).
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
 }
 
 model ChatMessage {

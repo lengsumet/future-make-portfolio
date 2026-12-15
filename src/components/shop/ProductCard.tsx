@@ -6,6 +6,7 @@ import Image from "next/image";
 import { FaArrowRight } from "react-icons/fa";
 import SpotlightCard from "@/components/fx/SpotlightCard";
 import { Product } from "@/types/shop";
+import { isRemoteImage } from "@/lib/products/schema";
 
 interface ProductCardProps {
   product: Product;
@@ -49,8 +50,11 @@ export function formatTHB(price: number): string {
  */
 export const ProductCard: React.FC<ProductCardProps> = ({ product, index, wide = false, onTrack }) => {
   const { name, expansion } = splitTitle(product.title);
-  const hasDemo = product.demoUrl && product.demoUrl !== "#";
+  const demoUrl = product.demoUrl;
   const extra = product.techStack.length - 3;
+
+  // No thumbnail set: fall back to the first screenshot, else leave the frame empty.
+  const thumb = product.thumbnail ?? product.images[0] ?? null;
 
   return (
     <SpotlightCard className="group h-full">
@@ -60,13 +64,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index, wide =
             wide ? "lg:mb-2 lg:mr-0 lg:aspect-auto lg:min-h-[17rem] lg:w-[62%] lg:shrink-0" : ""
           }`}
         >
+          {thumb && (
           <Image
-            src={product.thumbnail}
+            src={thumb}
+            unoptimized={isRemoteImage(thumb)}
             alt=""
             fill
             sizes={wide ? "(min-width: 1024px) 500px, (min-width: 768px) 50vw, 95vw" : "(min-width: 1024px) 400px, (min-width: 768px) 50vw, 95vw"}
             className={`object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.05] ${wide ? "lg:object-left-top" : ""}`}
           />
+          )}
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[var(--surface)] to-transparent" aria-hidden="true" />
           <span className="absolute left-3 top-3 rounded-full border border-[var(--border-mid)] bg-black/60 px-2.5 py-0.5 font-mono text-2xs text-[var(--accent-fg)] backdrop-blur-sm">
             {categoryLabels[product.category] ?? product.category}
@@ -101,12 +108,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, index, wide =
           <div className="mt-auto pt-5">
             <div className="flex items-end justify-between gap-3 border-t border-[var(--border)] pt-4">
               <p className="display text-silver pb-[0.06em] text-3xl">{formatTHB(product.price)}</p>
-              {hasDemo && (
+              {demoUrl && (
                 <a
-                  href={product.demoUrl}
+                  href={demoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative z-10 mb-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-2.5 py-0.5 font-mono text-2xs text-[var(--accent-3)] transition-colors hover:bg-[rgba(192,133,82,0.2)]"
+                  className="relative z-10 mb-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-2.5 py-0.5 font-mono text-2xs text-[var(--accent-3)] transition-colors hover:bg-[rgb(var(--accent-rgb)/0.2)]"
                   aria-label={`Open the live ${name} demo`}
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--green)]" aria-hidden="true" />

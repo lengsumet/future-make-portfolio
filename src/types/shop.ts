@@ -1,25 +1,9 @@
-export type ProductCategory = "template" | "service" | "saas" | "api" | "fullstack";
+import type { ProductInput } from "@/lib/products/schema";
 
-export interface Product {
-  id: string;
-  slug: string;
-  title: string;
-  category: ProductCategory;
-  shortDescription: string;
-  longDescription: string;
-  price: number;
-  currency: string;
-  thumbnail: string;
-  images: string[];
-  demoUrl: string;
-  /** Seeded accounts a visitor can use on the live demo. */
-  demoLogin?: { role: string; email: string; password: string }[];
-  techStack: string[];
-  features: string[];
-  deliverables: string[];
-  status: "active" | "draft" | "archived";
-  featured: boolean;
-}
+export type ProductCategory = ProductInput["category"];
+
+/** A catalogue product as the API sends it: what the admin wrote, plus its id. */
+export type Product = ProductInput & { id: string; currency: string };
 
 export interface OrderItem {
   productId: string;

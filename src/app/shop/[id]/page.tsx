@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Product } from "@/types/shop";
-import { useTracking, usePageView, getSessionId } from "@/hooks/useTracking";
+import { useTracking, getSessionId } from "@/hooks/useTracking";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { FaCheck, FaArrowRight, FaArrowLeft, FaTimes, FaExternalLinkAlt } from "react-icons/fa";
 import LiveStats from "@/components/product/LiveStats";
@@ -25,7 +25,7 @@ const categoryLabels: Record<string, string> = {
 };
 
 const primaryPill =
-  "group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[var(--text-1)] px-6 py-3.5 text-sm font-medium text-[var(--background)] shadow-[0_0_50px_-12px_rgba(255,248,240,0.6)] transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50";
+  "group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[var(--text-1)] px-6 py-3.5 text-sm font-medium text-[var(--background)] shadow-[0_0_50px_-12px_rgb(var(--cream-rgb)/0.6)] transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50";
 const ghostPill =
   "inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-mid)] px-6 py-3.5 text-sm font-medium text-[var(--text-2)] transition-colors hover:border-[var(--accent-border)] hover:bg-white/[0.04] hover:text-[var(--text-1)]";
 const field =
@@ -187,6 +187,8 @@ function CheckoutModal({
             id="full-name"
             type="text"
             required
+            minLength={2}
+            maxLength={100}
             value={form.buyerName}
             onChange={(e) => setForm({ ...form, buyerName: e.target.value })}
             className={field}
@@ -199,6 +201,7 @@ function CheckoutModal({
             id="email"
             type="email"
             required
+            maxLength={160}
             value={form.buyerEmail}
             onChange={(e) => setForm({ ...form, buyerEmail: e.target.value })}
             className={field}
@@ -210,6 +213,7 @@ function CheckoutModal({
           <textarea
             id="notes-optional"
             value={form.notes}
+            maxLength={2000}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}
             className={`${field} resize-none`}
             rows={2}
@@ -262,7 +266,6 @@ function SuccessModal({ orderNumber, onClose }: { orderNumber: string; onClose: 
 }
 
 export default function ProductDetailPage() {
-  usePageView();
   const { track } = useTracking();
   const reduce = useReducedMotion();
   const params = useParams();
@@ -331,7 +334,7 @@ export default function ProductDetailPage() {
     );
 
   const { name, expansion } = splitTitle(product.title);
-  const hasDemo = product.demoUrl !== "#";
+  const demoUrl = product.demoUrl;
 
   return (
     <div className="bg-[var(--background)]">
@@ -399,9 +402,9 @@ export default function ProductDetailPage() {
                 Buy Now
                 <FaArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </button>
-              {hasDemo && (
+              {demoUrl && (
                 <a
-                  href={product.demoUrl}
+                  href={demoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={ghostPill}

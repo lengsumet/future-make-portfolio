@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { LIMITS, badRequest, contactView, conversationForToken, hashLinkToken, linkSchema, newVisitorToken, readJson } from "@/lib/chat/core";
 import { sendChatLink, siteBase, visitorMailAvailable } from "@/lib/chat/mail";
+import { ipHash } from "@/lib/request";
 
 /**
  * GET  /api/chat/link — whether email links are switched on, so the widget
@@ -15,6 +16,22 @@ import { sendChatLink, siteBase, visitorMailAvailable } from "@/lib/chat/mail";
  * so it can't be used to probe which emails have chatted, and the link only
  * ever goes to the email on the chat — never to the caller.
  */
+/**
+ * Records this send, then counts the address's sends in the last day. The
+ * per-chat cooldown alone let one visitor open chats and point each at a new
+ * address, turning the owner's mailbox into a mailer for strangers.
+ * Insert-first, like the admin login limit, so a parallel burst sees itself.
+ */
+async function overDailyLinkCap(hash: string): Promise<boolean> {
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  await db.chatLinkSend.create({ data: { ipHash: hash } });
+  const [recent] = await Promise.all([
+    db.chatLinkSend.count({ where: { ipHash: hash, createdAt: { gte: since } } }),
+    db.chatLinkSend.deleteMany({ where: { createdAt: { lt: since } } }),
+  ]);
+  return recent > LIMITS.linkSendsPerDay;
+}
+
 export function GET() {
   return NextResponse.json({ available: visitorMailAvailable() });
 }
@@ -38,6 +55,11 @@ export async function POST(request: NextRequest) {
   const coolingDown = !!target?.linkSentAt && Date.now() - target.linkSentAt.getTime() < LIMITS.linkCooldownMinutes * 60 * 1000;
   if (!target || coolingDown) {
     return own ? NextResponse.json({ error: "too soon" }, { status: 429 }) : NextResponse.json({ sent: true });
+  }
+
+  // Same answer as above without a token, so the cap can't be used to probe either.
+  if (await overDailyLinkCap(ipHash(request))) {
+    return own ? NextResponse.json({ error: "too many" }, { status: 429 }) : NextResponse.json({ sent: true });
   }
 
   const token = newVisitorToken();

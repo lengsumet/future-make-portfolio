@@ -1,56 +1,38 @@
 import { PrismaClient } from "@prisma/client";
-import productsData from "../public/data/products.json";
+import productsData from "./products.json";
+import { productInputSchema } from "../src/lib/products/schema";
 
 const db = new PrismaClient();
 
+/**
+ * Fills an EMPTY catalogue from prisma/products.json, then never again.
+ *
+ * The database is the source of truth: products are added and edited at
+ * /admin/products. This runs on every build (scripts/prepare-db.mjs), so if it
+ * wrote to a catalogue that already has rows it would undo those edits — the
+ * old seed upserted from the file and archived anything missing from it, which
+ * would quietly take every admin-added product off sale at the next deploy.
+ *
+ * Each entry is parsed with the same schema the admin API uses, so a bad file
+ * fails the seed instead of writing rows the shop cannot show.
+ */
 async function main() {
-  console.log("Seeding products...");
-
-  // `public/data/products.json` is the source of truth — the admin screen says
-  // so in as many words. Anything in the database that is no longer in the file
-  // is gone from the catalogue, and leaving it on sale is how the shop came to
-  // sell six products that the showcase had never heard of while none of the
-  // ten it did show could be bought at all.
-  //
-  // Archived, not deleted: OrderItem references Product with ON DELETE
-  // RESTRICT, so deleting a product anyone has ordered throws, fails this
-  // seed and with it every build. The shop only lists `status: "active"`.
-  const slugs = productsData.map((p) => p.slug);
-  const { count: archived } = await db.product.updateMany({
-    where: { slug: { notIn: slugs }, status: { not: "archived" } },
-    data: { status: "archived" },
-  });
-  if (archived > 0) console.log(`  Archived ${archived} product(s) no longer in products.json`);
-
-  for (const p of productsData) {
-    const fields = {
-      title: p.title,
-      category: p.category,
-      shortDescription: p.shortDescription,
-      longDescription: p.longDescription,
-      price: p.price,
-      currency: p.currency,
-      thumbnail: p.thumbnail,
-      images: JSON.stringify(p.images),
-      techStack: JSON.stringify(p.techStack),
-      features: JSON.stringify(p.features),
-      deliverables: JSON.stringify(p.deliverables),
-      demoUrl: p.demoUrl,
-      featured: p.featured,
-      status: p.status,
-    };
-
-    // Updated as well as created: `update: {}` meant a price change, a new
-    // screenshot or a corrected description in the file never reached a row
-    // that already existed.
-    await db.product.upsert({
-      where: { slug: p.slug },
-      update: fields,
-      create: { id: p.id, slug: p.slug, ...fields },
-    });
+  const existing = await db.product.count();
+  if (existing > 0) {
+    console.log(`Catalogue has ${existing} product(s); seed skipped (edit at /admin/products).`);
+    return;
   }
 
-  console.log(`✓ Seeded ${productsData.length} products`);
+  const rows = productsData.map(({ id, ...entry }) => {
+    const parsed = productInputSchema.safeParse({ demoLogin: [], ...entry });
+    if (!parsed.success) {
+      throw new Error(`products.json entry "${entry.slug}" is invalid: ${JSON.stringify(parsed.error.issues)}`);
+    }
+    return { id, ...parsed.data };
+  });
+
+  await db.product.createMany({ data: rows });
+  console.log(`✓ Seeded ${rows.length} products into an empty catalogue`);
 }
 
 main()

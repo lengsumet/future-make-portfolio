@@ -26,6 +26,8 @@ export const LIMITS = {
   linkTtlMinutes: 30,
   /** Minimum gap between two link emails for one conversation. */
   linkCooldownMinutes: 5,
+  /** Link emails one address may make the site send per 24 hours, across all chats and addresses. */
+  linkSendsPerDay: 5,
 } as const;
 
 export const TOKEN_HEADER = "x-chat-token";
@@ -65,13 +67,6 @@ export function newVisitorToken(): string {
 /** Link tokens are stored hashed, so a database read alone can't open a chat. */
 export function hashLinkToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
-}
-
-/** A salted hash of the caller's address: enough to rate-limit, not enough to identify. */
-export function ipHash(request: NextRequest): string {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? request.headers.get("x-real-ip") ?? "unknown";
-  const salt = process.env.ADMIN_JWT_SECRET ?? "chat";
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
 }
 
 /** Opaque 400: never echo what failed validation back to an anonymous caller. */

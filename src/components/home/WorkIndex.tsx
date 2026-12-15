@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { isRemoteImage } from "@/lib/products/schema";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { FaArrowRight } from "react-icons/fa";
@@ -59,6 +60,7 @@ export default function WorkIndex({ items }: { items: WorkItem[] }) {
                     <div className="relative m-2 mb-0 aspect-[16/9] overflow-hidden rounded-[14px] border border-[var(--border)]">
                       <Image
                         src={item.image}
+                        unoptimized={isRemoteImage(item.image)}
                         alt=""
                         fill
                         sizes={i === 0 ? "(min-width: 1024px) 800px, 95vw" : "(min-width: 1024px) 400px, 95vw"}
@@ -98,7 +100,7 @@ export default function WorkIndex({ items }: { items: WorkItem[] }) {
                           href={item.liveUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="relative z-10 ml-auto inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-2.5 py-0.5 font-mono text-2xs transition-colors hover:bg-[rgba(192,133,82,0.2)]"
+                          className="relative z-10 ml-auto inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-bg)] px-2.5 py-0.5 font-mono text-2xs transition-colors hover:bg-[rgb(var(--accent-rgb)/0.2)]"
                           style={{ color: "var(--accent-3)" }}
                           aria-label={`Open the live ${item.name} demo`}
                         >

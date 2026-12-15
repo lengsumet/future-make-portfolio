@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { isRemoteImage } from "@/lib/products/schema";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
@@ -85,7 +86,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, alt, onIndexChange, 
       <motion.div
         key="lightbox"
         className="fixed inset-0 z-[60] flex items-center justify-center p-4 md:p-10"
-        style={{ background: "rgba(12,9,8,0.94)", backdropFilter: "blur(6px)" }}
+        style={{ background: "rgb(var(--bg-rgb)/0.94)", backdropFilter: "blur(6px)" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -157,6 +158,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, alt, onIndexChange, 
         >
           <Image
             src={images[index]}
+            unoptimized={isRemoteImage(images[index])}
             alt={`${alt} — image ${index + 1} of ${count}`}
             fill
             sizes="100vw"
