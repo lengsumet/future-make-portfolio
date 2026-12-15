@@ -53,17 +53,17 @@ portfolio-website/
 │   │       ├── auth/admin/             # POST login / DELETE logout
 │   │       ├── shop/products/          # GET สินค้า (public)
 │   │       ├── shop/orders/            # POST สั่งซื้อ / GET+PATCH (admin)
+│   │       ├── admin/products/         # GET/POST สินค้า, PUT แก้ไข (admin)
 │   │       ├── admin/dashboard/        # GET KPI สถิติ
 │   │       ├── admin/analytics/        # GET วิเคราะห์ user behavior
-│   │       ├── track/                  # POST บันทึก page event
-│   │       └── proxy/[service]/        # Proxy → Resend, LINE, Omise, S3
+│   │       └── track/                  # POST บันทึก page event
 │   ├── lib/
 │   │   ├── auth/
 │   │   │   ├── admin.ts                # JWT sign / verify
 │   │   │   └── requireAdmin.ts         # API route guard
 │   │   ├── env.ts                      # Environment validation
 │   │   └── db.ts                       # Prisma singleton
-│   └── middleware.ts                   # Route protection /admin/*
+│   └── proxy.ts                        # Route protection /admin/* (Next 16 proxy)
 ├── prisma/
 │   ├── schema.prisma
 │   └── seed.ts
@@ -117,11 +117,12 @@ model Product {
   slug         String   @unique
   title        String
   category     String
-  price        Float
-  images       String            // JSON array
-  techStack    String            // JSON array
-  features     String            // JSON array
-  deliverables String            // JSON array
+  price        Int               // บาทเต็ม
+  images       String[]
+  techStack    String[]
+  features     String[]
+  deliverables String[]
+  demoLogin    Json              // [{ role, email, password }]
   featured     Boolean  @default(false)
   status       String   @default("active")
   orders       OrderItem[]
@@ -239,20 +240,10 @@ export function validateEnv(): void {
 | `development` | `console.warn` | แจ้งเตือน ทำงานต่อ |
 | `production` | `throw Error` | Server หยุดทันที |
 
-### 4.3 Proxy Layer — ซ่อน API Keys
+### 4.3 สินค้าอยู่ใน Database — แก้จากหน้า Admin
 
-```typescript
-// src/app/api/proxy/[service]/route.ts
-
-const PROXY_SERVICES = {
-  email:   { baseUrl: "...", authValue: () => `Bearer ${process.env.RESEND_API_KEY}` },
-  notify:  { baseUrl: "...", authValue: () => `Bearer ${process.env.LINE_NOTIFY_TOKEN}` },
-  payment: { baseUrl: "...", authValue: () => `Basic ${Buffer.from(process.env.OMISE_SECRET_KEY + ":").toString("base64")}` },
-  storage: { baseUrl: "...", authValue: () => process.env.AWS_PROXY_TOKEN },
-};
-```
-
-Frontend เรียก `/api/proxy/email` — server inject API key ให้เอง Client ไม่เคยเห็น key จริงเลย
+สินค้าเพิ่ม/แก้ที่ `/admin/products` ทุก write ผ่าน Zod schema ตัวเดียว (`src/lib/products/schema.ts`) ทั้ง form, API และ seed
+`prisma/products.json` ใช้ seed ตอนตารางว่างเท่านั้น จึงไม่ทับสิ่งที่ admin แก้ไว้ตอน deploy รอบถัดไป
 
 ### 4.4 Security Summary
 
@@ -263,11 +254,11 @@ Frontend เรียก `/api/proxy/email` — server inject API key ให้�
 | XSS (cookie theft) | `httpOnly: true` |
 | CSRF | `sameSite: "lax"` |
 | Token ถูกดัก | `secure: true` (production) |
-| Token หมดอายุ | JWT expire 7 วัน |
-| Route protection | `middleware.ts` → `jwtVerify` ทุก `/admin/*` |
-| Bad config | `env.ts` — fail fast บน startup |
+| Token หมดอายุ | JWT expire 1 วัน และหมดทันทีเมื่อเปลี่ยน ADMIN_PASSWORD |
+| Route protection | `src/proxy.ts` (Next 16) → `verifyAdminToken` ทุก `/admin/*` + `requireAdmin` ทุก `/api/admin/*` |
+| Bad config | `env.ts` — secret อ่อนหรือหาย ทำให้ admin path ปฏิเสธทันที (fail closed) |
 | Input injection | Zod schema validation ทุก API endpoint |
-| API key leak | Proxy layer — keys อยู่ server-side เท่านั้น |
+| API key leak | Key อยู่ใน env ฝั่ง server เท่านั้น (Gmail/Resend สำหรับแจ้งเตือน) |
 
 ---
 
@@ -310,10 +301,12 @@ product_view → checkout_start → purchase_complete
 | PATCH | `/api/shop/orders` | Admin | เปลี่ยนสถานะออเดอร์ |
 | POST | `/api/auth/admin` | — | Login |
 | DELETE | `/api/auth/admin` | — | Logout |
+| GET | `/api/admin/products` | Admin | สินค้าทั้งหมด รวม draft/archived |
+| POST | `/api/admin/products` | Admin | เพิ่มสินค้า |
+| PUT | `/api/admin/products/[id]` | Admin | แก้สินค้า (ลบ = ตั้ง status archived) |
 | GET | `/api/admin/dashboard` | Admin | KPI: revenue, orders, visitors |
 | GET | `/api/admin/analytics` | Admin | Funnel, daily views, top pages |
 | POST | `/api/track` | Public | บันทึก page event |
-| ANY | `/api/proxy/[service]` | — | Proxy to Resend / LINE / Omise / S3 |
 
 ---
 

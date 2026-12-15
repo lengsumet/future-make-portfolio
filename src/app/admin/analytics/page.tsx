@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { FaUsers, FaFileAlt, FaClock, FaBullseye } from "react-icons/fa";
+import { FaUsers, FaFileAlt, FaEye, FaBullseye } from "react-icons/fa";
 import { motion, useReducedMotion } from "framer-motion";
 import { Skeleton, SkeletonStat, LoadingRegion } from "@/components/ui/Skeleton";
 import { PageViewsChart, TopPagesChart } from "@/components/admin/AnalyticsChart";
@@ -9,23 +9,14 @@ import { DashboardStats, type StatCard } from "@/components/admin/DashboardStats
 import { PageHeader, Panel, Segmented } from "@/components/admin/AdminKit";
 import { AnalyticsSummary } from "@/types/analytics";
 
-type Range = "7d" | "30d" | "90d";
-
-/**
- * The endpoint sends avgTimeOnSite (seconds) and conversionRate (percent) as
- * plain numbers although the type says string. Read either, so a number
- * shows with its unit and a preformatted string shows as sent.
- */
-function measure(raw: string | number, suffix: string): Pick<StatCard, "value" | "suffix"> {
-  const n = typeof raw === "number" ? raw : Number(String(raw).replace(suffix, "").trim());
-  if (!Number.isFinite(n) || (typeof raw === "string" && raw.trim() === "")) return { value: String(raw) };
-  return { value: Number.isInteger(n) ? n : n.toFixed(1), suffix };
-}
+type Range = AnalyticsSummary["range"];
+const RANGE_DAYS: Record<Range, number> = { "7d": 7, "30d": 30, "90d": 90 };
 
 export default function AdminAnalyticsPage() {
   const reduce = useReducedMotion();
   const [data, setData] = useState<{ summary: AnalyticsSummary } | null>(null);
   const [range, setRange] = useState<Range>("7d");
+  const [error, setError] = useState("");
 
   const [loading, setLoading] = useState(true);
 
@@ -34,21 +25,29 @@ export default function AdminAnalyticsPage() {
     // range, and leaving them up makes a slow request look like a fast one
     // that returned the same numbers.
     setLoading(true);
-    fetch("/api/admin/analytics")
-      .then((r) => r.json())
-      .then(setData)
-      .catch(() => {})
+    setError("");
+    fetch(`/api/admin/analytics?range=${range}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        setData(await r.json());
+      })
+      .catch((err) => {
+        setData(null);
+        setError(`Could not load analytics (${err instanceof Error ? err.message : "network error"}).`);
+      })
       .finally(() => setLoading(false));
   }, [range]);
 
   const summary = data?.summary;
+  const windowLabel = `Last ${RANGE_DAYS[range]} days`;
 
+  // No time-on-site card: nothing measures it, and the old one showed a fixed 145s.
   const overviewStats: StatCard[] = summary
     ? [
-        { label: "Visitors", value: summary.totalVisitors, icon: FaUsers, sub: "Unique sessions" },
-        { label: "Page views", value: summary.totalPageViews, icon: FaFileAlt, sub: "All tracked pages" },
-        { label: "Avg time on site", ...measure(summary.avgTimeOnSite, "s"), icon: FaClock, sub: "Per session" },
-        { label: "Conversion", ...measure(summary.conversionRate, "%"), icon: FaBullseye, sub: "Views → purchase" },
+        { label: "Visitors", value: summary.totalVisitors, icon: FaUsers, sub: `Unique sessions · ${windowLabel}` },
+        { label: "Page views", value: summary.totalPageViews, icon: FaFileAlt, sub: windowLabel },
+        { label: "Product views", value: summary.shopFunnel.productViews, icon: FaEye, sub: windowLabel },
+        { label: "Conversion", value: summary.conversionRate, suffix: "%", icon: FaBullseye, sub: "Product views → purchase" },
       ]
     : [];
 
@@ -70,6 +69,8 @@ export default function AdminAnalyticsPage() {
           />
         }
       />
+
+      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
 
       {/* Overview stats */}
       {loading ? (
@@ -98,7 +99,7 @@ export default function AdminAnalyticsPage() {
 
       {!loading && summary && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <PageViewsChart data={summary.dailyViews} title="Page views — last 7 days" />
+          <PageViewsChart data={summary.dailyViews} title={`Page views — ${windowLabel.toLowerCase()}`} />
           <TopPagesChart data={summary.topPages} title="Top pages" />
         </div>
       )}

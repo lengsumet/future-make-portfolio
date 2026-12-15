@@ -5,10 +5,23 @@ import { createRequire } from "node:module";
 /**
  * Apply migrations and seed the catalogue, before `next build`.
  *
- * The shop reads its products from the database, not from
- * public/data/products.json — the JSON is what seeds it, so without this step
- * the deployed shop is simply empty.
+ * Products live in the database and are edited at /admin/products. The seed
+ * only fills an empty catalogue from prisma/products.json (a fresh database),
+ * and is a no-op on every later build.
  */
+
+/*
+  Only production builds change the database. Vercel builds every pushed
+  branch as a preview, and when Preview shares production's DATABASE_URL a
+  preview would apply that branch's migrations to production before review.
+  A preview that has its own database can opt in with MIGRATE_ON_PREVIEW=1.
+  Off Vercel (local, CI) VERCEL_ENV is unset and this always runs.
+*/
+const vercelEnv = process.env.VERCEL_ENV;
+if (vercelEnv && vercelEnv !== "production" && process.env.MIGRATE_ON_PREVIEW !== "1") {
+  console.log(`[prepare-db] VERCEL_ENV=${vercelEnv}: database left untouched (set MIGRATE_ON_PREVIEW=1 if this environment has its own database).`);
+  process.exit(0);
+}
 
 /*
   Read the .env files the way Prisma and Next both do, because npm does not:

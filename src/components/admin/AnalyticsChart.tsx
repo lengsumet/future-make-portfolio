@@ -52,9 +52,9 @@ interface LineChartProps {
   title: string;
 }
 
-// The analytics endpoint sends each day as { date, count }; the type says
-// { date, views }. Read either so the line is drawn whichever arrives.
-const dayViews = (d: DailyView & { count?: number }) => d.views ?? d.count ?? 0;
+/** "2026-12-15" → "15 Dec". The value is already a Bangkok date, so format it as-is (UTC), not shifted again. */
+const shortDay = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export const PageViewsChart: React.FC<LineChartProps> = ({ data, title }) => {
   // useId returns characters url(#…) cannot carry; keep the safe ones.
@@ -70,7 +70,17 @@ export const PageViewsChart: React.FC<LineChartProps> = ({ data, title }) => {
             </linearGradient>
           </defs>
           <CartesianGrid stroke="var(--border)" vertical={false} />
-          <XAxis dataKey="date" tick={tick} axisLine={false} tickLine={false} tickMargin={10} />
+          {/* Every day of the window is present now (zero-filled), so 30 or 90 full dates
+              would collide: short "18 Nov" labels, thinned to fit. */}
+          <XAxis
+            dataKey="date"
+            tick={tick}
+            axisLine={false}
+            tickLine={false}
+            tickMargin={10}
+            minTickGap={28}
+            tickFormatter={shortDay}
+          />
           <YAxis
             tick={tick}
             axisLine={false}
@@ -81,7 +91,7 @@ export const PageViewsChart: React.FC<LineChartProps> = ({ data, title }) => {
           <Tooltip content={<ChartTooltip />} cursor={{ stroke: "var(--border-mid)" }} />
           <Area
             type="monotone"
-            dataKey={dayViews}
+            dataKey="views"
             name="Views"
             stroke="var(--accent-3)"
             strokeWidth={2}

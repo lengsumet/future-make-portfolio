@@ -43,17 +43,21 @@ export function useTracking() {
   return { track };
 }
 
-// Auto track page views on mount
-export function usePageView() {
-  const tracked = useRef(false);
+/**
+ * One page_view per path the visitor lands on, client-side navigations
+ * included. Mounted once, in ClientShell, so every public page counts — it
+ * used to be called only by the two shop pages, and the admin's "visitors"
+ * and "top pages" were shop traffic alone. Pass null to track nothing (admin).
+ */
+export function usePageView(pathname: string | null) {
+  const last = useRef<string | null>(null);
   const { track } = useTracking();
 
   useEffect(() => {
-    if (!tracked.current) {
-      tracked.current = true;
-      track("page_view");
-    }
-  }, [track]);
+    if (!pathname || last.current === pathname) return;
+    last.current = pathname;
+    track("page_view");
+  }, [pathname, track]);
 }
 
 // Track scroll depth

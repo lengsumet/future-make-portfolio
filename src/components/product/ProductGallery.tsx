@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import { isRemoteImage } from "@/lib/products/schema";
 import { FaExpand } from "react-icons/fa";
 import Lightbox from "@/components/ui/Lightbox";
 import TiltCard from "@/components/fx/TiltCard";
@@ -48,6 +49,7 @@ export default function ProductGallery({ images, title }: ProductGalleryProps) {
           >
             <Image
               src={images[shot]}
+              unoptimized={isRemoteImage(images[shot])}
               alt={title}
               fill
               priority
@@ -81,7 +83,7 @@ export default function ProductGallery({ images, title }: ProductGalleryProps) {
                     : "border-[var(--border-mid)] opacity-55 hover:opacity-100")
                 }
               >
-                <Image src={img} alt="" fill sizes="88px" className="object-cover object-top" />
+                <Image src={img} unoptimized={isRemoteImage(img)} alt="" fill sizes="88px" className="object-cover object-top" />
               </button>
             );
           })}

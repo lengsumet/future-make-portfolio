@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { FaArrowRight } from "react-icons/fa";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Product, ProductCategory } from "@/types/shop";
-import { useTracking, usePageView } from "@/hooks/useTracking";
+import { useTracking } from "@/hooks/useTracking";
 import BlurText from "@/components/fx/BlurText";
 import Spotlight from "@/components/fx/Spotlight";
 import TiltCard from "@/components/fx/TiltCard";
@@ -25,7 +25,6 @@ const STORE_STACK = ["Next.js 15", "Prisma", "NextAuth", "Zustand", "Recharts"];
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export default function ShopPage() {
-  usePageView();
   const { track } = useTracking();
   const reduce = useReducedMotion();
   const [products, setProducts] = useState<Product[]>([]);

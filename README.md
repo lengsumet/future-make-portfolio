@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio + Shop
 
-## Getting Started
+Sumet's portfolio site: the work, an about page, a small shop selling the
+systems as source-code packages, a visitor chat, and an admin area for orders,
+products, chat and analytics.
 
-First, run the development server:
+Next.js 16 (App Router) · Prisma 5 · Postgres (Neon) · deployed on Vercel.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # fill in DATABASE_URL, ADMIN_JWT_SECRET, ADMIN_PASSWORD
+npm ci
+npx prisma migrate deploy && npm run db:seed   # seed only fills an empty catalogue
+npm run dev                                     # http://localhost:3000, admin at /admin
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Checks
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test            # node:test, database stubbed — never touches a real DB
+npm run type-check
+npm run lint
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+CI runs all three on master and on pull requests (`.github/workflows/ci.yml`).
 
-## Learn More
+## Where things live
 
-To learn more about Next.js, take a look at the following resources:
+| What | Where |
+|---|---|
+| Shop catalogue | the `Product` table, edited at `/admin/products`. `prisma/products.json` only seeds an empty table. |
+| Product rules (fields, limits, image URLs) | `src/lib/products/schema.ts` — used by the form, the API and the seed |
+| Admin auth | `src/lib/auth/`, guard for pages in `src/proxy.ts`, for APIs in `requireAdmin` |
+| Owner notifications (chat, new orders) | `src/lib/chat/notify.ts` |
+| Analytics queries | `src/lib/analytics.ts` (days are Bangkok days) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploying
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`npm run build` runs `scripts/prepare-db.mjs` first: on a production build it
+applies migrations and seeds an empty catalogue. Vercel Preview builds leave the
+database alone unless `MIGRATE_ON_PREVIEW=1` (only for a Preview with its own
+database).
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Migrations are forward-only. After a migration that changes columns, do not
+Instant-Rollback to a deployment from before it; fix forward, or restore from a
+Neon point-in-time branch.

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { isRemoteImage } from "@/lib/products/schema";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
@@ -157,6 +158,7 @@ const Lightbox: React.FC<LightboxProps> = ({ images, index, alt, onIndexChange, 
         >
           <Image
             src={images[index]}
+            unoptimized={isRemoteImage(images[index])}
             alt={`${alt} — image ${index + 1} of ${count}`}
             fill
             sizes="100vw"

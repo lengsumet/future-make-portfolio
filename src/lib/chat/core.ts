@@ -26,6 +26,8 @@ export const LIMITS = {
   linkTtlMinutes: 30,
   /** Minimum gap between two link emails for one conversation. */
   linkCooldownMinutes: 5,
+  /** Link emails one address may make the site send per 24 hours, across all chats and addresses. */
+  linkSendsPerDay: 5,
 } as const;
 
 export const TOKEN_HEADER = "x-chat-token";
