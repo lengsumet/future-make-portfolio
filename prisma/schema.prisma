@@ -78,12 +78,17 @@ model PageEvent {
   metadata  String   @default("{}")
   ipHash    String?
   userAgent String?
+  /// Where the visitor was, from Vercel's edge (see geoFrom): ISO country code,
+  /// region code ("10" is Bangkok) and city name. Never coordinates or an address.
   country   String?
+  region    String?
+  city      String?
   createdAt DateTime @default(now())
 
   @@index([eventType])
   @@index([createdAt])
   @@index([sessionId])
+  @@index([eventType, createdAt])
 }
 
 /// A visitor's chat with the owner. The visitor proves it is theirs with

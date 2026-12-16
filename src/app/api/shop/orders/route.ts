@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
-import { ipHash } from "@/lib/request";
+import { geoFrom, ipHash } from "@/lib/request";
 import { notifyOwnerOfOrder } from "@/lib/chat/notify";
 
 /**
@@ -94,6 +94,7 @@ export async function POST(request: NextRequest) {
           page: `/shop/${product.slug}`,
           element: product.id,
           metadata: JSON.stringify({ price: product.price, orderId: order.id }),
+          ...geoFrom(request),
         },
       })
       .catch((error) => console.warn("[shop/orders] purchase_complete not recorded:", error));

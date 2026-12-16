@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { CLIENT_EVENT_TYPES } from "@/types/analytics";
+import { geoFrom } from "@/lib/request";
 
 /**
  * POST /api/track — analytics beacons from the browser. Anonymous, so every
@@ -52,6 +53,8 @@ export async function POST(request: NextRequest) {
       data: {
         ...parsed.data,
         element: parsed.data.element ?? null,
+        // From the edge's headers, never from the body: a beacon cannot claim a location.
+        ...geoFrom(request),
         userAgent: request.headers.get("user-agent")?.slice(0, 300) ?? null,
       },
     });

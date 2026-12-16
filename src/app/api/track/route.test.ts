@@ -79,3 +79,39 @@ test("malformed JSON answers 400", async () => {
   assert.equal(res.status, 400);
   assert.equal(saved.length, 0);
 });
+
+function trackFrom(headers: Record<string, string>, body: unknown) {
+  return POST(
+    new NextRequest("http://localhost/api/track", {
+      method: "POST",
+      headers: { "content-type": "text/plain;charset=UTF-8", ...headers },
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+test("the visitor's location comes from Vercel's edge headers, city name decoded", async () => {
+  await trackFrom(
+    { "x-vercel-ip-country": "TH", "x-vercel-ip-country-region": "50", "x-vercel-ip-city": "Chiang%20Mai" },
+    valid,
+  );
+  assert.equal(saved[0].country, "TH");
+  assert.equal(saved[0].region, "50");
+  assert.equal(saved[0].city, "Chiang Mai");
+});
+
+test("a beacon cannot claim a location in its body", async () => {
+  await trackFrom({ "x-vercel-ip-country": "TH" }, { ...valid, country: "US", city: "Fake City" });
+  assert.equal(saved[0].country, "TH");
+  assert.equal(saved[0].city, null);
+});
+
+test("no edge headers (local run) stores no location; a malformed country is dropped", async () => {
+  await trackFrom({}, valid);
+  assert.equal(saved[0].country, null);
+  assert.equal(saved[0].city, null);
+
+  await trackFrom({ "x-vercel-ip-country": "<script>", "x-vercel-ip-city": "%E0%A4%A" }, valid);
+  assert.equal(saved[1].country, null);
+  assert.equal(saved[1].city, "%E0%A4%A", "a bad escape keeps the raw text instead of throwing");
+});
