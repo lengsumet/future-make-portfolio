@@ -39,6 +39,10 @@ const Footer: React.FC = () => {
             Back to top <FaArrowUp size={10} aria-hidden="true" />
           </a>
         </div>
+        {/* PDPA: say what is collected. Matches /api/track and geoFrom in lib/request. */}
+        <p className="mt-4 font-mono text-2xs" style={{ color: "var(--text-4)" }}>
+          This site counts visits anonymously: pages viewed and an approximate city. No cookies, no IP addresses stored.
+        </p>
 
         <p
           className="display mt-12 select-none whitespace-nowrap text-[clamp(3.5rem,13.5vw,13.5rem)] leading-[0.8] tracking-[-0.06em] -mb-[0.12em]"

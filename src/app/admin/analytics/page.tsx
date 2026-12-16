@@ -8,6 +8,7 @@ import { PageViewsChart, TopPagesChart } from "@/components/admin/AnalyticsChart
 import { DashboardStats, type StatCard } from "@/components/admin/DashboardStats";
 import { PageHeader, Panel, Segmented } from "@/components/admin/AdminKit";
 import { AnalyticsSummary } from "@/types/analytics";
+import { VisitorLocations } from "@/components/admin/VisitorLocations";
 
 type Range = AnalyticsSummary["range"];
 const RANGE_DAYS: Record<Range, number> = { "7d": 7, "30d": 30, "90d": 90 };
@@ -104,6 +105,9 @@ export default function AdminAnalyticsPage() {
         </div>
       )}
 
+      {/* Where visitors are */}
+      {!loading && summary && <VisitorLocations summary={summary} />}
+
       {/* Shop funnel */}
       {summary && (
         <motion.div
@@ -117,7 +121,8 @@ export default function AdminAnalyticsPage() {
                 {
                   label: "Product views",
                   value: summary.shopFunnel.productViews,
-                  pct: 100,
+                  // The base of the funnel: 100% of itself, unless there is nothing to measure.
+                  pct: summary.shopFunnel.productViews > 0 ? 100 : 0,
                   color: "bg-[var(--accent-3)]",
                 },
                 {

@@ -57,4 +57,12 @@ export interface AnalyticsSummary {
     checkoutStarts: number;
     purchases: number;
   };
+  locations: {
+    /** ISO 3166-1 alpha-2, e.g. "TH". */
+    countries: { country: string; views: number; visitors: number }[];
+    cities: { country: string; region: string | null; city: string; views: number; visitors: number }[];
+    /** Page views in the window with no location (before it was collected, or local). */
+    unknownViews: number;
+  };
+  recentVisits: { page: string; country: string | null; city: string | null; sessionId: string; createdAt: string }[];
 }

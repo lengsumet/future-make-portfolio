@@ -71,3 +71,39 @@ export async function dailyViews(since: Date, now = new Date()): Promise<{ date:
   }
   return days;
 }
+
+/**
+ * Where page views came from in the window. Visitors are distinct sessions,
+ * so one person clicking around counts once per place. Views with no location
+ * (recorded before it was collected, or local runs) are left out of the lists
+ * and counted in `unknown`, so the lists never pretend to cover everything.
+ */
+export async function locations(since: Date) {
+  const [countries, cities, [unknown]] = await Promise.all([
+    db.$queryRaw<{ country: string; views: number; visitors: number }[]>`
+      SELECT "country", COUNT(*)::int AS views, COUNT(DISTINCT "sessionId")::int AS visitors
+      FROM "PageEvent"
+      WHERE "eventType" = 'page_view' AND "createdAt" >= ${since} AND "country" IS NOT NULL
+      GROUP BY "country" ORDER BY visitors DESC, views DESC LIMIT 10`,
+    db.$queryRaw<{ country: string; region: string | null; city: string; views: number; visitors: number }[]>`
+      SELECT "country", MIN("region") AS region, "city", COUNT(*)::int AS views, COUNT(DISTINCT "sessionId")::int AS visitors
+      FROM "PageEvent"
+      WHERE "eventType" = 'page_view' AND "createdAt" >= ${since} AND "city" IS NOT NULL
+      GROUP BY "country", "city" ORDER BY visitors DESC, views DESC LIMIT 10`,
+    db.$queryRaw<{ views: number }[]>`
+      SELECT COUNT(*)::int AS views FROM "PageEvent"
+      WHERE "eventType" = 'page_view' AND "createdAt" >= ${since} AND "country" IS NULL`,
+  ]);
+  return { countries, cities, unknownViews: unknown?.views ?? 0 };
+}
+
+/** The latest located page views: who is looking at what, from where. */
+export async function recentVisits(limit = 15) {
+  const rows = await db.pageEvent.findMany({
+    where: { eventType: "page_view", country: { not: null } },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: { page: true, country: true, city: true, sessionId: true, createdAt: true },
+  });
+  return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+}
