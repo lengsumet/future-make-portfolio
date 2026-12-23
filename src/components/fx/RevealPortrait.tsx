@@ -61,7 +61,7 @@ export default function RevealPortrait({
       <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[rgb(var(--bg-rgb)/0.8)] to-transparent" aria-hidden="true" />
       <span className="reveal-lens" aria-hidden="true" />
       <span
-        className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider backdrop-blur transition-colors ${
+        className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-2xs uppercase tracking-wider backdrop-blur transition-colors ${
           revealed
             ? "border-[var(--accent-border)] bg-[rgb(var(--accent-rgb)/0.25)] text-[var(--text-1)]"
             : "border-[var(--border-mid)] bg-black/40 text-[var(--text-2)]"
