@@ -94,11 +94,6 @@
     "featured": true,
     "demoLogin": [
       {
-        "role": "Admin",
-        "email": "admin@wms.com",
-        "password": "admin123"
-      },
-      {
         "role": "Manager",
         "email": "manager@wms.com",
         "password": "manager123"
@@ -163,11 +158,6 @@
     "featured": true,
     "demoLogin": [
       {
-        "role": "Admin",
-        "email": "admin@futurepos.com",
-        "password": "admin123"
-      },
-      {
         "role": "Branch manager",
         "email": "manager@futurepos.com",
         "password": "manager123"
@@ -228,13 +218,7 @@
     ],
     "status": "active",
     "featured": true,
-    "demoLogin": [
-      {
-        "role": "Admin",
-        "email": "admin@futurecrm.com",
-        "password": "admin123"
-      }
-    ]
+    "demoLogin": []
   },
   {
     "id": "tms-system",
@@ -285,13 +269,7 @@
     ],
     "status": "active",
     "featured": true,
-    "demoLogin": [
-      {
-        "role": "Admin",
-        "email": "admin@futuretms.com",
-        "password": "admin123"
-      }
-    ]
+    "demoLogin": []
   },
   {
     "id": "ims-system",
@@ -343,11 +321,6 @@
     "status": "active",
     "featured": true,
     "demoLogin": [
-      {
-        "role": "Admin",
-        "email": "admin@futureims.com",
-        "password": "admin123"
-      },
       {
         "role": "Manager",
         "email": "manager@futureims.com",
@@ -409,11 +382,6 @@
     "status": "active",
     "featured": true,
     "demoLogin": [
-      {
-        "role": "Admin",
-        "email": "admin@futurescms.com",
-        "password": "admin123"
-      },
       {
         "role": "Procurement",
         "email": "procurement@futurescms.com",
@@ -477,11 +445,6 @@
     "featured": true,
     "demoLogin": [
       {
-        "role": "Admin",
-        "email": "admin@futurepms.com",
-        "password": "admin123"
-      },
-      {
         "role": "Manager",
         "email": "manager@futurepms.com",
         "password": "manager123"
@@ -544,11 +507,6 @@
     "featured": true,
     "demoLogin": [
       {
-        "role": "Admin",
-        "email": "admin@futuredash.com",
-        "password": "admin123"
-      },
-      {
         "role": "Analyst",
         "email": "analyst@futuredash.com",
         "password": "analyst123"
@@ -601,11 +559,6 @@
     "status": "active",
     "featured": false,
     "demoLogin": [
-      {
-        "role": "Shop admin",
-        "email": "admin@shop.com",
-        "password": "admin1234"
-      },
       {
         "role": "Customer",
         "email": "customer@example.com",
