@@ -116,13 +116,20 @@
 .festival-side {
   position: absolute;
   bottom: 160px;
-  width: clamp(104px, 21vw, 340px);
+  width: clamp(120px, 21vw, 380px);
 }
-/* Other pages start their text at the left edge of a 1200 px column: the
-   drawings keep to the margin beside it, and go when there is none. */
-.festival-scene[data-page="inner"] .festival-side { width: min(340px, calc((100vw - 1200px) / 2)); }
+/* Other pages have text from the first screen down, in a 1200 px column. The
+   scene stays at the foot of the window and only in the margins beside that
+   column, so it never runs behind the words; with no margin it goes. */
+.festival-scene[data-page="inner"] { --margin: calc((100vw - 1200px) / 2); position: fixed; height: 100svh; }
+.festival-scene[data-page="inner"] .festival-side { bottom: 84px; width: min(380px, var(--margin)); }
+.festival-scene[data-page="inner"] .festival-ground-hero {
+  height: 150px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--margin) - 200px), transparent var(--margin) calc(100% - var(--margin)), #000 calc(100% - var(--margin) + 200px));
+  mask-image: linear-gradient(90deg, #000 calc(var(--margin) - 200px), transparent var(--margin) calc(100% - var(--margin)), #000 calc(100% - var(--margin) + 200px));
+}
 @media (max-width: 1399px) {
-  .festival-scene[data-page="inner"] .festival-side { display: none; }
+  .festival-scene[data-page="inner"] :is(.festival-sky, .festival-side, .festival-ground-hero) { display: none; }
 }
 .festival-sky {
   position: absolute;
@@ -130,6 +137,7 @@
   right: 7vw;
   width: clamp(84px, 13vw, 200px);
 }
+.festival-scene[data-page="inner"] .festival-sky { right: 12px; width: min(200px, var(--margin) - 24px); }
 .festival-ground {
   -webkit-mask-image: linear-gradient(#000 45%, transparent);
   mask-image: linear-gradient(#000 45%, transparent);
@@ -174,20 +182,11 @@
 [data-motion="rise"] > .festival-bit { animation-name: festival-rise; }
 
 .festival-swing { transform-origin: 0 0; animation: festival-swing 3.6s ease-in-out infinite; }
-.festival-blink { animation: festival-blink 2.4s ease-in-out infinite; }
 .festival-bob   { animation: festival-bob 5s ease-in-out infinite; }
-.festival-burst { animation: festival-burst 3.4s ease-out infinite; }
 
 @keyframes festival-in    { from { opacity: 0; } }
 @keyframes festival-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-@keyframes festival-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 @keyframes festival-bob   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-@keyframes festival-burst {
-  0%   { transform: scale(0.1); opacity: 0; }
-  12%  { opacity: 1; }
-  55%  { transform: scale(1); opacity: 1; }
-  100% { transform: scale(1.08) translateY(8px); opacity: 0; }
-}
 @keyframes festival-fall {
   from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
   50%  { transform: translate3d(var(--drift), 49vh, 0) rotate(var(--turn)); }
@@ -205,11 +204,10 @@
   .festival-garland { height: 80px; }
   .festival-garland svg { width: 92px; height: 75px; }
   .festival-sky { top: 100px; right: 8px; width: 74px; }
-  .festival-scene[data-page="inner"] .festival-sky { display: none; }
   .festival-greeting { left: 50%; top: 0.6rem; transform: translateX(-50%); white-space: nowrap; font-size: 1.05rem; }
 }
 /* The drawings stay, still; nothing drifts. */
 @media (prefers-reduced-motion: reduce) {
   .festival-bits { display: none; }
-  .festival-scene, .festival-garland, .festival-swing, .festival-blink, .festival-bob, .festival-burst { animation: none; }
+  .festival-scene, .festival-garland, .festival-swing, .festival-bob { animation: none; }
 }
