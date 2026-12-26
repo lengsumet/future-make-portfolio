@@ -47,7 +47,8 @@ export async function POST(request: NextRequest) {
   const target = own
     ? { id: own.id, email: own.email, linkSentAt: own.linkSentAt }
     : await db.chatConversation.findFirst({
-        where: { email: { equals: email, mode: "insensitive" } },
+        // ILIKE on Postgres: unescaped, "%@%.%" finds anyone's chat and "_oss@x.com" also finds boss@x.com.
+        where: { email: { equals: email.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" } },
         orderBy: { lastMessageAt: "desc" },
         select: { id: true, email: true, linkSentAt: true },
       });

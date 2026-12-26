@@ -20,6 +20,7 @@ let redeemWhere: Record<string, unknown> | null;
 let redeemCount: number;
 let linkSends: number;
 let mailsSent: number;
+let emailLookup: unknown;
 
 beforeEach(() => {
   lookups = [];
@@ -35,7 +36,10 @@ beforeEach(() => {
       if (where.linkTokenHash === hashLinkToken("b".repeat(64))) return { id: "c1", visitorToken: TOKEN };
       return null;
     },
-    findFirst: async () => ({ id: "c1", email: "v@example.com", linkSentAt: null }),
+    findFirst: async ({ where }: { where: { email: unknown } }) => {
+      emailLookup = where.email;
+      return { id: "c1", email: "v@example.com", linkSentAt: null };
+    },
     update: async () => ({ name: null, email: "v@example.com", emailVerifiedAt: null }),
     updateMany: async ({ where }: { where: Record<string, unknown> }) => {
       redeemWhere = where;
@@ -115,6 +119,11 @@ test("one address can make the site send at most linkSendsPerDay link emails a d
   }
   assert.equal(mailsSent, LIMITS.linkSendsPerDay);
   assert.deepEqual(statuses.slice(-2), [429, 429]);
+});
+
+test("an email is looked up as written, never as a pattern that matches other people's", async () => {
+  await requestLink(req("/api/chat/link", { method: "POST", body: { email: "%_\\@example.com" } }));
+  assert.deepEqual(emailLookup, { equals: "\\%\\_\\\\@example.com", mode: "insensitive" });
 });
 
 test("without a token the capped answer looks like success, so the cap can't be used to probe which emails have chatted", async () => {
