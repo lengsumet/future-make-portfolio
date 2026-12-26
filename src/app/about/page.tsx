@@ -10,7 +10,7 @@ const AboutPage = async () => {
   const data: AboutData = JSON.parse(file);
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
+    <div className="min-h-screen">
       <AboutContent data={data} />
       <ContactBand />
     </div>

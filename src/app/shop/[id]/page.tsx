@@ -337,7 +337,7 @@ export default function ProductDetailPage() {
   const demoUrl = product.demoUrl;
 
   return (
-    <div className="bg-[var(--background)]">
+    <div>
       {/* Header */}
       <section className="relative isolate overflow-hidden px-5 pb-10 pt-10 md:-mt-20 md:px-10 md:pb-12 md:pt-32">
         <div className="dot-grid absolute inset-0 -z-10" aria-hidden="true" />

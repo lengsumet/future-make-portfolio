@@ -69,12 +69,11 @@ test("off, one theme until changed, and a festival switched off", () => {
   assert.equal(festivalOn(withSchedule("christmas", { enabled: false }), "2026-12-25"), null);
 });
 
-test("the visitor's choices: naga wins, an opt-out covers that festival only, preview ignores both", () => {
+test("the visitor's naga form wins, a festival cannot be turned off, preview ignores both", () => {
   const script = themeInitScript(DEFAULT_SETTINGS, "2026-12-01");
   assert.deepEqual(run(script, "2026-12-25", { storage: { "site-theme": "naga" } }), { festival: "christmas", theme: "naga" });
-  const off = { "festival-off": "christmas" };
-  assert.deepEqual(run(script, "2026-12-25", { storage: off }), { festival: "christmas" });
-  assert.equal(run(script, "2026-12-28", { storage: off }).theme, "newyear");
+  // Left behind by the first version, which had a switch for visitors.
+  assert.equal(run(script, "2026-12-25", { storage: { "festival-off": "christmas" } }).theme, "christmas");
   assert.equal(run(script, "2026-08-01", { search: "?theme=halloween", storage: { "site-theme": "naga" } }).theme, "halloween");
   assert.deepEqual(run(script, "2026-08-01", { search: "?theme=%3Cscript%3E" }), {});
   assert.equal(run(script, "2026-12-25", { storage: null }).theme, "christmas", "storage refused");
@@ -105,12 +104,13 @@ test("every palette is readable: WCAG AA for text and for dark text on the accen
     const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
     return (hi + 0.05) / (lo + 0.05);
   };
+  const TEXT_3 = Number(css.match(/--text-3:\s*rgb\(var\(--cream-rgb\) \/ ([\d.]+)\)/)![1]);
   for (const id of FESTIVAL_IDS) {
     const block = css.match(new RegExp(`\\[data-theme="${id}"\\] \\{([^}]+)\\}`))?.[1];
     assert.ok(block, `${id} has a palette`);
     const rgb = (name: string) => block.match(new RegExp(`--${name}:\\s*(\\d+) (\\d+) (\\d+)`))!.slice(1).map(Number);
     const [bg, surface, cream, accent, accent3] = ["bg-rgb", "surface-rgb", "cream-rgb", "accent-rgb", "accent-3-rgb"].map(rgb);
-    const faint = cream.map((c, i) => c * 0.5 + surface[i] * 0.5); // --text-3 on a card
+    const faint = cream.map((c, i) => c * TEXT_3 + surface[i] * (1 - TEXT_3)); // --text-3 on a card
     for (const [what, a, b] of [["accent on page", accent, bg], ["accent-3 on card", accent3, surface], ["text-3 on card", faint, surface]] as const) {
       assert.ok(ratio(a, b) >= 4.5, `${id}: ${what} is ${ratio(a, b).toFixed(2)}`);
     }

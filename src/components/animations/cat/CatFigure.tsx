@@ -1,3 +1,11 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useShownFestival } from "@/lib/site-theme";
+
+/** The festival's hat, fetched only while a festival shows. */
+const CatHat = dynamic(() => import("./CatHat"), { ssr: false });
+
 /**
  * The cat itself: a caramel tabby in three-quarter profile, facing right.
  * Pure drawing — which pose to show is decided by CatWidget. Colours come
@@ -28,6 +36,7 @@ type Mouth = "none" | "yawn" | "tongue";
 /* Head in local coordinates: centre at 0,0, facing right. */
 function Head({ eyes = "open", mouth = "none", earsBack = false }: { eyes?: Eyes; mouth?: Mouth; earsBack?: boolean }) {
   const ear = earsBack ? "rotate(-28)" : undefined;
+  const festival = useShownFestival();
   return (
     <g>
       <g transform={ear}>
@@ -70,6 +79,7 @@ function Head({ eyes = "open", mouth = "none", earsBack = false }: { eyes?: Eyes
       {mouth === "tongue" && <ellipse cx="13.6" cy="7.6" rx="1.6" ry="1.1" fill={NOSE} />}
 
       <path d="M12 4.6 L22 2.6 M12 6 L22 7.4" stroke={CREAM} strokeWidth="0.6" strokeOpacity="0.6" strokeLinecap="round" />
+      {festival && <CatHat id={festival} />}
     </g>
   );
 }
@@ -211,7 +221,7 @@ export default function CatFigure({ pose }: { pose: Pose }) {
     default: body = <Standing pose={pose} />;
   }
   return (
-    <svg width="96" height="72" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="96" height="72" viewBox="0 0 96 72" className="overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
       {body}
     </svg>
   );

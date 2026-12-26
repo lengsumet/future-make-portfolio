@@ -61,7 +61,7 @@ export default async function Home() {
   ];
 
   return (
-    <div style={{ background: "var(--background)" }}>
+    <div>
       <Hero proof={proof} />
       <RequestPath />
       <WorkIndex items={work} />

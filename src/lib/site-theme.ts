@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { FESTIVAL_IDS, type FestivalId } from "./festivals/calendar";
-import { FESTIVAL_OFF_KEY, THEME_STORAGE_KEY } from "./site-theme-init";
+import { THEME_STORAGE_KEY } from "./site-theme-init";
 
 /**
  * The site's colour theme. "naga" is unlocked from the About portrait, a
@@ -27,20 +27,12 @@ function readTheme(): SiteTheme {
 const readFestival = () => asFestival(document.documentElement.dataset.festival);
 
 /** Storage can be missing or refused (private mode): the theme still applies for this visit. */
-function store(key: string, value: string | null): void {
+function rememberNaga(on: boolean): void {
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    if (on) localStorage.setItem(THEME_STORAGE_KEY, "naga");
+    else localStorage.removeItem(THEME_STORAGE_KEY);
   } catch {
     // Nothing to do: see above.
-  }
-}
-
-function stored(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
   }
 }
 
@@ -56,25 +48,13 @@ function apply(theme: SiteTheme): void {
   listeners.forEach((l) => l());
 }
 
-/** What shows without the naga form: today's festival, unless the visitor turned it off. */
-function resting(): SiteTheme {
-  const festival = readFestival();
-  return festival && stored(FESTIVAL_OFF_KEY) !== festival ? festival : "caramel";
-}
+/** What shows without the naga form. */
+const resting = (): SiteTheme => readFestival() ?? "caramel";
 
 /** Enter or leave the naga form. */
 export function setNagaForm(on: boolean): void {
-  store(THEME_STORAGE_KEY, on ? "naga" : null);
+  rememberNaga(on);
   apply(on ? "naga" : resting());
-}
-
-/** The visitor turns today's festival theme on or off. */
-export function setFestivalTheme(on: boolean): void {
-  const festival = readFestival();
-  if (!festival) return;
-  store(FESTIVAL_OFF_KEY, on ? null : festival);
-  if (on) store(THEME_STORAGE_KEY, null);
-  apply(on ? festival : "caramel");
 }
 
 /** After the admin saves: this tab already ran the init script, so tell it what shows now. */
@@ -94,7 +74,7 @@ export function useSiteTheme(): SiteTheme {
   return useSyncExternalStore(subscribe, readTheme, () => "caramel");
 }
 
-/** Today's festival, showing or not. */
-export function useFestival(): FestivalId | null {
-  return useSyncExternalStore(subscribe, readFestival, () => null);
+/** The festival on the page now, or null in the normal theme and the naga form. */
+export function useShownFestival(): FestivalId | null {
+  return asFestival(useSiteTheme());
 }

@@ -1,72 +1,73 @@
 /* ── Festival themes ────────────────────────────────
    Shown on the dates set at /admin/themes (src/lib/festivals). Each one gives
    five channel triplets, a deep accent and a text accent; the rest is worked
-   out below, the way the naga form recolours the site in globals.css.
+   out below, the way the naga form recolours the site in globals.css. The
+   grounds are full colours, not near-black, so the season shows at a glance.
    .theme-swatch lets the admin page show a palette without switching to it.
    Contrast is checked in src/lib/festivals/festivals.test.ts.
    ─────────────────────────────────────────────────── */
 :is(:root, .theme-swatch)[data-theme="christmas"] {
-  --bg-rgb:       7 13 10;
-  --surface-rgb:  13 22 17;
-  --cream-rgb:    246 250 244;
-  --accent-rgb:   232 84 84;
-  --accent-3-rgb: 245 200 116;
-  --accent-2:     #A32638;
-  --accent-fg:    #FFDDA0;
+  --bg-rgb:       5 40 29;
+  --surface-rgb:  11 56 41;
+  --cream-rgb:    246 255 249;
+  --accent-rgb:   255 110 110;
+  --accent-3-rgb: 255 216 122;
+  --accent-2:     #C8202F;
+  --accent-fg:    #FFE3A3;
 }
 :is(:root, .theme-swatch)[data-theme="newyear"] {
-  --bg-rgb:       7 8 16;
-  --surface-rgb:  14 16 29;
-  --cream-rgb:    246 246 255;
-  --accent-rgb:   224 184 96;
-  --accent-3-rgb: 248 222 156;
-  --accent-2:     #6D5BD0;
-  --accent-fg:    #FFECB9;
+  --bg-rgb:       15 14 58;
+  --surface-rgb:  27 26 84;
+  --cream-rgb:    247 246 255;
+  --accent-rgb:   255 200 70;
+  --accent-3-rgb: 255 228 146;
+  --accent-2:     #7C5CFF;
+  --accent-fg:    #FFEDB8;
 }
 :is(:root, .theme-swatch)[data-theme="chinese-newyear"] {
-  --bg-rgb:       18 5 5;
-  --surface-rgb:  30 10 9;
-  --cream-rgb:    255 244 230;
-  --accent-rgb:   238 72 58;
-  --accent-3-rgb: 255 203 97;
-  --accent-2:     #A81C1C;
-  --accent-fg:    #FFDF9C;
+  --bg-rgb:       98 9 13;
+  --surface-rgb:  122 16 19;
+  --cream-rgb:    255 246 226;
+  --accent-rgb:   255 180 58;
+  --accent-3-rgb: 255 217 112;
+  --accent-2:     #E5231B;
+  --accent-fg:    #FFE7A6;
 }
 :is(:root, .theme-swatch)[data-theme="valentine"] {
-  --bg-rgb:       14 6 10;
-  --surface-rgb:  26 12 19;
+  --bg-rgb:       84 12 45;
+  --surface-rgb:  108 21 61;
   --cream-rgb:    255 244 248;
-  --accent-rgb:   238 98 143;
-  --accent-3-rgb: 255 172 199;
-  --accent-2:     #A62A56;
-  --accent-fg:    #FFCFDF;
+  --accent-rgb:   255 146 180;
+  --accent-3-rgb: 255 196 214;
+  --accent-2:     #E11D62;
+  --accent-fg:    #FFD9E5;
 }
 :is(:root, .theme-swatch)[data-theme="songkran"] {
-  --bg-rgb:       4 11 17;
-  --surface-rgb:  9 20 30;
-  --cream-rgb:    240 250 255;
-  --accent-rgb:   52 178 230;
-  --accent-3-rgb: 138 222 250;
-  --accent-2:     #1670AE;
-  --accent-fg:    #FFD98A;
+  --bg-rgb:       0 60 102;
+  --surface-rgb:  3 78 126;
+  --cream-rgb:    242 251 255;
+  --accent-rgb:   104 224 255;
+  --accent-3-rgb: 255 222 96;
+  --accent-2:     #0C8FD0;
+  --accent-fg:    #FFE99A;
 }
 :is(:root, .theme-swatch)[data-theme="loykrathong"] {
-  --bg-rgb:       7 7 20;
-  --surface-rgb:  14 14 34;
-  --cream-rgb:    250 245 255;
-  --accent-rgb:   216 134 196;
-  --accent-3-rgb: 255 208 134;
-  --accent-2:     #6B4FA8;
-  --accent-fg:    #FFE2AE;
+  --bg-rgb:       32 19 78;
+  --surface-rgb:  47 31 102;
+  --cream-rgb:    250 246 255;
+  --accent-rgb:   255 178 98;
+  --accent-3-rgb: 255 218 146;
+  --accent-2:     #9A4DEB;
+  --accent-fg:    #FFE6B4;
 }
 :is(:root, .theme-swatch)[data-theme="halloween"] {
-  --bg-rgb:       10 7 14;
-  --surface-rgb:  19 14 27;
+  --bg-rgb:       42 16 62;
+  --surface-rgb:  59 27 84;
   --cream-rgb:    252 246 255;
-  --accent-rgb:   240 126 38;
-  --accent-3-rgb: 255 178 96;
-  --accent-2:     #7040B0;
-  --accent-fg:    #FFD3A0;
+  --accent-rgb:   255 146 48;
+  --accent-3-rgb: 255 194 98;
+  --accent-2:     #8B3FD1;
+  --accent-fg:    #FFDCA8;
 }
 
 :is(:root, .theme-swatch)[data-theme]:not([data-theme="naga"]) {
@@ -75,6 +76,12 @@
   --surface-2:   color-mix(in srgb, rgb(var(--surface-rgb)), rgb(var(--cream-rgb)) 4%);
   --surface-3:   color-mix(in srgb, rgb(var(--surface-rgb)), rgb(var(--cream-rgb)) 9%);
   --text-1:      rgb(var(--cream-rgb));
+  /* Stronger than the normal theme's: these grounds are lighter. */
+  --text-2:      rgb(var(--cream-rgb) / 0.86);
+  --text-3:      rgb(var(--cream-rgb) / 0.74);
+  --text-4:      rgb(var(--cream-rgb) / 0.58);
+  --border:      rgb(var(--cream-rgb) / 0.14);
+  --border-mid:  rgb(var(--cream-rgb) / 0.22);
   --accent:      rgb(var(--accent-rgb));
   --accent-3:    rgb(var(--accent-3-rgb));
   --accent-soft: rgb(var(--accent-3-rgb));
@@ -82,35 +89,105 @@
   --grad-2:      rgb(var(--accent-rgb));
   --grad-3:      var(--accent-2);
 }
+:root[data-theme]:not([data-theme="naga"]) .text-silver {
+  background-image: linear-gradient(180deg, var(--text-1) 35%, var(--accent-3) 100%);
+}
 
-/* ── What falls or rises behind the festival ────────
-   Over the page but untouchable, and faded out before the lower third, where
-   people read. Only transforms move, so it stays off the main thread. */
-.festival-decor {
+/* ── The scene ──────────────────────────────────────
+   Behind the content (-1) and untouchable. Only transform and opacity move. */
+.festival-scene,
+.festival-garland,
+.festival-bits,
+.festival-ground-foot {
+  position: absolute;
+  inset-inline: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.festival-scene, .festival-garland, .festival-bits { top: 0; overflow: hidden; }
+.festival-scene svg, .festival-garland svg { overflow: visible; }
+
+/* The first screen: a lit sky, the ground at its foot, a drawing on each side. */
+.festival-scene {
+  height: calc(100svh + 90px);
+  background: radial-gradient(90% 70% at 50% 0%, rgb(var(--accent-rgb) / 0.26), transparent 70%);
+  animation: festival-in 0.9s ease-out;
+}
+.festival-side {
+  position: absolute;
+  bottom: 160px;
+  width: clamp(104px, 21vw, 340px);
+}
+/* Other pages start their text at the left edge of a 1200 px column: the
+   drawings keep to the margin beside it, and go when there is none. */
+.festival-scene[data-page="inner"] .festival-side { width: min(340px, calc((100vw - 1200px) / 2)); }
+@media (max-width: 1399px) {
+  .festival-scene[data-page="inner"] .festival-side { display: none; }
+}
+.festival-sky {
+  position: absolute;
+  top: 96px;
+  right: 7vw;
+  width: clamp(84px, 13vw, 200px);
+}
+.festival-ground {
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+.festival-ground-hero { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 225px; }
+.festival-ground-foot { bottom: 0; width: 100%; height: 150px; opacity: 0.35; }
+
+.festival-garland { display: flex; justify-content: center; height: 150px; animation: festival-in 0.9s ease-out; }
+.festival-garland svg { flex: none; width: 160px; height: 130px; }
+
+.festival-greeting {
+  position: absolute;
+  left: 1.25rem;
+  top: 1.25rem;
+  z-index: 40;
+  pointer-events: none;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--accent-3-rgb) / 0.5);
+  background: rgb(var(--surface-rgb) / 0.94);
+  padding: 0.3rem 1rem 0.4rem;
+  font-family: var(--serif-stack);
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--accent-fg);
+}
+
+/* Fainter down the middle, where the text is. */
+.festival-bits {
   position: fixed;
   inset: 0;
-  z-index: 20;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 35%, transparent 80%);
-  mask-image: linear-gradient(#000 35%, transparent 80%);
-}
-.festival-decor[data-motion="rise"] {
-  -webkit-mask-image: linear-gradient(#000 20%, transparent 95%);
-  mask-image: linear-gradient(#000 20%, transparent 95%);
+  -webkit-mask-image: linear-gradient(90deg, #000 20%, rgb(0 0 0 / 0.35) 32% 68%, #000 80%);
+  mask-image: linear-gradient(90deg, #000 20%, rgb(0 0 0 / 0.35) 32% 68%, #000 80%);
 }
 .festival-bit {
   position: absolute;
   top: 0;
-  opacity: 0.55;
+  opacity: 0.85;
   animation: festival-fall linear infinite;
   will-change: transform;
 }
 [data-motion="rise"] > .festival-bit { animation-name: festival-rise; }
-.festival-bit:nth-child(3n)     { color: var(--accent); }
-.festival-bit:nth-child(3n + 1) { color: var(--accent-3); }
-.festival-bit:nth-child(3n + 2) { color: var(--text-1); }
 
+.festival-swing { transform-origin: 0 0; animation: festival-swing 3.6s ease-in-out infinite; }
+.festival-blink { animation: festival-blink 2.4s ease-in-out infinite; }
+.festival-bob   { animation: festival-bob 5s ease-in-out infinite; }
+.festival-burst { animation: festival-burst 3.4s ease-out infinite; }
+
+@keyframes festival-in    { from { opacity: 0; } }
+@keyframes festival-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes festival-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes festival-bob   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes festival-burst {
+  0%   { transform: scale(0.1); opacity: 0; }
+  12%  { opacity: 1; }
+  55%  { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.08) translateY(8px); opacity: 0; }
+}
 @keyframes festival-fall {
   from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
   50%  { transform: translate3d(var(--drift), 49vh, 0) rotate(var(--turn)); }
@@ -124,7 +201,15 @@
 
 @media (max-width: 767px) {
   .festival-bit:nth-child(even) { display: none; }
+  .festival-bits { -webkit-mask-image: none; mask-image: none; opacity: 0.45; }
+  .festival-garland { height: 80px; }
+  .festival-garland svg { width: 92px; height: 75px; }
+  .festival-sky { top: 100px; right: 8px; width: 74px; }
+  .festival-scene[data-page="inner"] .festival-sky { display: none; }
+  .festival-greeting { left: 50%; top: 0.6rem; transform: translateX(-50%); white-space: nowrap; font-size: 1.05rem; }
 }
+/* The drawings stay, still; nothing drifts. */
 @media (prefers-reduced-motion: reduce) {
-  .festival-decor { display: none; }
+  .festival-bits { display: none; }
+  .festival-scene, .festival-garland, .festival-swing, .festival-blink, .festival-bob, .festival-burst { animation: none; }
 }

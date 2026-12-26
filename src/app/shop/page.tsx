@@ -51,7 +51,7 @@ export default function ShopPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
+    <div className="min-h-screen">
       {/* Header: eyebrow, silver headline with one serif word, lead */}
       <section className="relative isolate overflow-hidden px-5 pb-14 pt-16 md:-mt-20 md:px-10 md:pb-16 md:pt-36">
         <div className="dot-grid absolute inset-0 -z-10" aria-hidden="true" />

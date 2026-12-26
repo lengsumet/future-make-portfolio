@@ -19,7 +19,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div id="top" className="flex flex-col">
+    <div id="top" className="relative isolate flex flex-col">
       <Sidebar />
       <FestivalDecor />
       <main className="flex-1 md:pt-20">
