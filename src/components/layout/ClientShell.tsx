@@ -6,6 +6,7 @@ import Footer from "./Footer";
 import PageWrapper from "./PageWrapper";
 import ChatWidget from "@/components/chat/ChatWidget";
 import CatWidget from "@/components/animations/CatWidget";
+import FestivalDecor from "@/components/fx/FestivalDecor";
 import { usePageView } from "@/hooks/useTracking";
 
 export default function ClientShell({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
   return (
     <div id="top" className="flex flex-col">
       <Sidebar />
+      <FestivalDecor />
       <main className="flex-1 md:pt-20">
         <PageWrapper>{children}</PageWrapper>
         <Footer />

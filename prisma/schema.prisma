@@ -158,3 +158,11 @@ model ChatMessage {
 
   @@index([conversationId, createdAt])
 }
+
+/// Site-wide settings edited at /admin. One row per key, the value checked by
+/// that key's own schema: "festival-theme" is src/lib/festivals/schema.ts.
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

@@ -20,7 +20,7 @@ import Timeline, { type TimelineItem } from "@/components/ui/Timeline";
 import SkillIcons from "@/components/ui/SkillIcons";
 import { AboutData, Hobby, Skill } from "@/types/types";
 import { yearsSinceFirstRole } from "@/lib/experience";
-import { setSiteTheme, useSiteTheme } from "@/lib/site-theme";
+import { setNagaForm, useSiteTheme } from "@/lib/site-theme";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -169,7 +169,7 @@ export default function AboutContent({ data }: { data: AboutData }) {
                 revealAlt={`${introduction.name} — Naga form`}
                 sizes="(min-width: 1024px) 420px, 360px"
                 revealed={theme === "naga"}
-                onToggle={() => setSiteTheme(theme === "naga" ? "caramel" : "naga")}
+                onToggle={() => setNagaForm(theme !== "naga")}
               />
               <span className="naga-rim" data-on={theme === "naga"} aria-hidden="true" />
               <div className="absolute inset-x-[18%] top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-3)] to-transparent" aria-hidden="true" />

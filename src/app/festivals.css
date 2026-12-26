@@ -1,0 +1,130 @@
+/* ── Festival themes ────────────────────────────────
+   Shown on the dates set at /admin/themes (src/lib/festivals). Each one gives
+   five channel triplets, a deep accent and a text accent; the rest is worked
+   out below, the way the naga form recolours the site in globals.css.
+   .theme-swatch lets the admin page show a palette without switching to it.
+   Contrast is checked in src/lib/festivals/festivals.test.ts.
+   ─────────────────────────────────────────────────── */
+:is(:root, .theme-swatch)[data-theme="christmas"] {
+  --bg-rgb:       7 13 10;
+  --surface-rgb:  13 22 17;
+  --cream-rgb:    246 250 244;
+  --accent-rgb:   232 84 84;
+  --accent-3-rgb: 245 200 116;
+  --accent-2:     #A32638;
+  --accent-fg:    #FFDDA0;
+}
+:is(:root, .theme-swatch)[data-theme="newyear"] {
+  --bg-rgb:       7 8 16;
+  --surface-rgb:  14 16 29;
+  --cream-rgb:    246 246 255;
+  --accent-rgb:   224 184 96;
+  --accent-3-rgb: 248 222 156;
+  --accent-2:     #6D5BD0;
+  --accent-fg:    #FFECB9;
+}
+:is(:root, .theme-swatch)[data-theme="chinese-newyear"] {
+  --bg-rgb:       18 5 5;
+  --surface-rgb:  30 10 9;
+  --cream-rgb:    255 244 230;
+  --accent-rgb:   238 72 58;
+  --accent-3-rgb: 255 203 97;
+  --accent-2:     #A81C1C;
+  --accent-fg:    #FFDF9C;
+}
+:is(:root, .theme-swatch)[data-theme="valentine"] {
+  --bg-rgb:       14 6 10;
+  --surface-rgb:  26 12 19;
+  --cream-rgb:    255 244 248;
+  --accent-rgb:   238 98 143;
+  --accent-3-rgb: 255 172 199;
+  --accent-2:     #A62A56;
+  --accent-fg:    #FFCFDF;
+}
+:is(:root, .theme-swatch)[data-theme="songkran"] {
+  --bg-rgb:       4 11 17;
+  --surface-rgb:  9 20 30;
+  --cream-rgb:    240 250 255;
+  --accent-rgb:   52 178 230;
+  --accent-3-rgb: 138 222 250;
+  --accent-2:     #1670AE;
+  --accent-fg:    #FFD98A;
+}
+:is(:root, .theme-swatch)[data-theme="loykrathong"] {
+  --bg-rgb:       7 7 20;
+  --surface-rgb:  14 14 34;
+  --cream-rgb:    250 245 255;
+  --accent-rgb:   216 134 196;
+  --accent-3-rgb: 255 208 134;
+  --accent-2:     #6B4FA8;
+  --accent-fg:    #FFE2AE;
+}
+:is(:root, .theme-swatch)[data-theme="halloween"] {
+  --bg-rgb:       10 7 14;
+  --surface-rgb:  19 14 27;
+  --cream-rgb:    252 246 255;
+  --accent-rgb:   240 126 38;
+  --accent-3-rgb: 255 178 96;
+  --accent-2:     #7040B0;
+  --accent-fg:    #FFD3A0;
+}
+
+:is(:root, .theme-swatch)[data-theme]:not([data-theme="naga"]) {
+  --background:  rgb(var(--bg-rgb));
+  --surface:     rgb(var(--surface-rgb));
+  --surface-2:   color-mix(in srgb, rgb(var(--surface-rgb)), rgb(var(--cream-rgb)) 4%);
+  --surface-3:   color-mix(in srgb, rgb(var(--surface-rgb)), rgb(var(--cream-rgb)) 9%);
+  --text-1:      rgb(var(--cream-rgb));
+  --accent:      rgb(var(--accent-rgb));
+  --accent-3:    rgb(var(--accent-3-rgb));
+  --accent-soft: rgb(var(--accent-3-rgb));
+  --grad-1:      rgb(var(--accent-3-rgb));
+  --grad-2:      rgb(var(--accent-rgb));
+  --grad-3:      var(--accent-2);
+}
+
+/* ── What falls or rises behind the festival ────────
+   Over the page but untouchable, and faded out before the lower third, where
+   people read. Only transforms move, so it stays off the main thread. */
+.festival-decor {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent 80%);
+  mask-image: linear-gradient(#000 35%, transparent 80%);
+}
+.festival-decor[data-motion="rise"] {
+  -webkit-mask-image: linear-gradient(#000 20%, transparent 95%);
+  mask-image: linear-gradient(#000 20%, transparent 95%);
+}
+.festival-bit {
+  position: absolute;
+  top: 0;
+  opacity: 0.55;
+  animation: festival-fall linear infinite;
+  will-change: transform;
+}
+[data-motion="rise"] > .festival-bit { animation-name: festival-rise; }
+.festival-bit:nth-child(3n)     { color: var(--accent); }
+.festival-bit:nth-child(3n + 1) { color: var(--accent-3); }
+.festival-bit:nth-child(3n + 2) { color: var(--text-1); }
+
+@keyframes festival-fall {
+  from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  50%  { transform: translate3d(var(--drift), 49vh, 0) rotate(var(--turn)); }
+  to   { transform: translate3d(0, 110vh, 0) rotate(calc(var(--turn) * 2)); }
+}
+@keyframes festival-rise {
+  from { transform: translate3d(0, 110vh, 0); }
+  50%  { transform: translate3d(var(--drift), 49vh, 0); }
+  to   { transform: translate3d(0, -12vh, 0); }
+}
+
+@media (max-width: 767px) {
+  .festival-bit:nth-child(even) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festival-decor { display: none; }
+}

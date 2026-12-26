@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./festivals.css";
 import ClientShell from "@/components/layout/ClientShell";
 import { LoadingProvider } from "@/contexts/LoadingContext";
 import LoadingScreen from "@/components/animations/LoadingScreen";
 import MotionProvider from "@/components/providers/MotionProvider";
-import { THEME_INIT_SCRIPT } from "@/lib/site-theme-init";
+import { themeSettingsForPage } from "@/lib/festivals/settings";
+import { themeInitScript } from "@/lib/site-theme-init";
 
 // Self-hosted (src/app/fonts, OFL): a build never downloads fonts, so a
 // Google Fonts hiccup can no longer fail the deploy. Same families, subsets,
@@ -74,16 +76,18 @@ export const metadata: Metadata = {
   description: "Software Engineer specializing in high-performance distributed systems and cloud-native architecture. Expert in C#, .NET Core, Python, Golang, and React/Next.js.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Static pages carry the dates; saving at /admin/themes rebuilds them.
+  const themeSettings = await themeSettingsForPage();
   return (
     // suppressHydrationWarning: the init script may set data-theme before React hydrates.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript(themeSettings) }} />
       </head>
       <body className={`${prompt.variable} ${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${geist.variable} ${prompt.className}`}>
         {/* Without JavaScript the loading screen never leaves and entrance

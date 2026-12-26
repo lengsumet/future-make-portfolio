@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FaChartBar, FaBoxOpen, FaShoppingCart, FaChartLine, FaSignOutAlt, FaArrowLeft, FaComments } from "react-icons/fa";
+import { FaChartBar, FaBoxOpen, FaShoppingCart, FaChartLine, FaSignOutAlt, FaArrowLeft, FaComments, FaPalette } from "react-icons/fa";
 import { motion } from "framer-motion";
 
 const adminNav = [
@@ -12,6 +12,7 @@ const adminNav = [
   { name: "Orders",    href: "/admin/orders",      icon: FaShoppingCart },
   { name: "Inbox",     href: "/admin/inbox",       icon: FaComments },
   { name: "Analytics", href: "/admin/analytics",   icon: FaChartLine },
+  { name: "Themes",    href: "/admin/themes",      icon: FaPalette },
 ];
 
 /**
